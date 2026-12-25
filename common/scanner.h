@@ -102,7 +102,11 @@ static bool scan_pi_content(TSLexer *lexer) {
         }
     }
 
-    return false;
+    // An unclosed PI takes the rest of the file, to be followed by a missing "?>". Failing here would have every
+    // later "<?" scan to the end again, which is quadratic.
+    lexer->mark_end(lexer);
+    lexer->result_symbol = PI_CONTENT;
+    return true;
 }
 
 /// Scan for a Comment node

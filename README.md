@@ -21,6 +21,11 @@ raise `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass 
 ## Known limitations
 
 - `--` inside a comment is an error, as XML requires.
+- The text of an `IGNORE` section is parsed as declarations, so other text in it is an error: keeping the declarations
+  in the tree matters more than accepting free text there.
+- A parameter entity that expands to only part of a declaration or group (`<!ENTITY % e "a CDATA #IMPLIED>">` then
+  `<!ATTLIST x %e;`) leaves errors: it cannot be read without expanding the entity.
+- An unclosed processing instruction takes the rest of the file.
 - External entities and DTDs are not loaded, and entity replacement text is not parsed as markup.
 - End tag names are checked for the outermost 255 open elements; deeper elements accept any end tag.
 

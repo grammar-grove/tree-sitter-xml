@@ -20,14 +20,19 @@ export default grammar({
 
   supertypes: ($) => [$._markupdecl, $._AttType, $._EnumeratedType, $._EntityDecl, $._Reference],
 
-  conflicts: ($) => [[$.AttlistDecl, $.AttDef]],
+  conflicts: ($) => [
+    [$.AttlistDecl, $.AttDef],
+    // whether a system literal follows the public one shows only after the space
+    [$.ExternalID, $.PublicID],
+  ],
 
   word: ($) => $.Name,
 
   rules: {
-    extSubset: ($) => seq(O($.TextDecl), repeat1($._extSubsetDecl)),
+    extSubset: ($) => seq(O($.TextDecl), repeat($._extSubsetDecl)),
 
-    TextDecl: ($) => seq("<?", "xml", $._VersionInfo, O($._EncodingDecl), O($._S), "?>"),
+    // unlike the XML declaration, a text declaration may leave out the version but not both
+    TextDecl: ($) => seq("<?", "xml", choice(seq($._VersionInfo, O($._EncodingDecl)), $._EncodingDecl), O($._S), "?>"),
 
     _extSubsetDecl: ($) => choice($._markupdecl, $.conditionalSect, $._DeclSep),
 

@@ -35,7 +35,11 @@ export default grammar({
 
   supertypes: ($) => [$._markupdecl, $._AttType, $._EnumeratedType, $._EntityDecl, $._Reference],
 
-  conflicts: ($) => [[$.AttlistDecl, $.AttDef]],
+  conflicts: ($) => [
+    [$.AttlistDecl, $.AttDef],
+    // whether a system literal follows the public one shows only after the space
+    [$.ExternalID, $.PublicID],
+  ],
 
   word: ($) => $.Name,
 
@@ -63,11 +67,11 @@ export default grammar({
         $.Name,
         O(seq($._S, $.ExternalID)),
         O($._S),
-        O(seq("[", O(choice($._intSubset, $._S)), "]", O($._S))),
+        O(seq("[", O($._intSubset), "]", O($._S))),
         ">",
       ),
 
-    _intSubset: ($) => c.rseq1(O($._S), $._markupdecl, $._DeclSep),
+    _intSubset: ($) => repeat1(choice($._markupdecl, $._DeclSep)),
 
     element: ($) => choice($.EmptyElemTag, seq($.STag, O($.content), $.ETag)),
 

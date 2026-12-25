@@ -19,7 +19,7 @@
           ]
         },
         {
-          "type": "REPEAT1",
+          "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
             "name": "_extSubsetDecl"
@@ -39,18 +39,32 @@
           "value": "xml"
         },
         {
-          "type": "SYMBOL",
-          "name": "_VersionInfo"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_EncodingDecl"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_VersionInfo"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_EncodingDecl"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
             {
-              "type": "BLANK"
+              "type": "SYMBOL",
+              "name": "_EncodingDecl"
             }
           ]
         },
@@ -960,22 +974,22 @@
                     "type": "BLANK"
                   }
                 ]
+              },
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "Name"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "PEReference"
+                  }
+                ]
               }
             ]
           }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "Name"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "PEReference"
-            }
-          ]
         },
         {
           "type": "CHOICE",
@@ -1298,7 +1312,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^<%&\"]+"
+                      "value": "[^%&\"]+"
                     },
                     {
                       "type": "SYMBOL",
@@ -1335,7 +1349,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^<%&']+"
+                      "value": "[^%&']+"
                     },
                     {
                       "type": "SYMBOL",
@@ -1695,34 +1709,30 @@
       ]
     },
     "PublicID": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "STRING",
-                "value": "PUBLIC"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "PEReference"
-              }
-            ]
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_S"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "PubidLiteral"
-          }
-        ]
-      }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "PUBLIC"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "PEReference"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_S"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "PubidLiteral"
+        }
+      ]
     },
     "SystemLiteral": {
       "type": "CHOICE",
@@ -2009,6 +2019,10 @@
     [
       "AttlistDecl",
       "AttDef"
+    ],
+    [
+      "ExternalID",
+      "PublicID"
     ]
   ],
   "precedences": [],

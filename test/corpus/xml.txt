@@ -416,3 +416,37 @@ Raw ampersand
 --------------------------------------------------------------------------------
 
 
+
+================================================================================
+Parameter entity references in the internal subset
+:language(xml)
+================================================================================
+
+<!DOCTYPE note [
+  %first;
+  <!ENTITY % common SYSTEM "common.dtd">
+  %common;
+  %last;
+]>
+<note/>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (doctypedecl
+      (Name)
+      (PEReference
+        (Name))
+      (PEDecl
+        (Name)
+        (ExternalID
+          (SystemLiteral
+            (URI))))
+      (PEReference
+        (Name))
+      (PEReference
+        (Name))))
+  (element
+    (EmptyElemTag
+      (Name))))

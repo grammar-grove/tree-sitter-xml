@@ -201,3 +201,76 @@ Unclosed declaration
 --------------------------------------------------------------------------------
 
 
+
+================================================================================
+A "<" inside an entity value
+:language(dtd)
+================================================================================
+
+<!ENTITY % decl "<!ELEMENT note (#PCDATA)>">
+<!ENTITY open "<em>">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (PEDecl
+    (Name)
+    (EntityValue))
+  (GEDecl
+    (Name)
+    (EntityValue)))
+
+================================================================================
+A notation type with one name and with several
+:language(dtd)
+================================================================================
+
+<!ATTLIST photo format NOTATION (png) #IMPLIED>
+<!ATTLIST movie format NOTATION (avi | mpg | ogv) #REQUIRED>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (NotationType
+        (Name))
+      (DefaultDecl)))
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (NotationType
+        (Name)
+        (Name)
+        (Name))
+      (DefaultDecl))))
+
+================================================================================
+A public notation with a space before the end
+:language(dtd)
+================================================================================
+
+<!NOTATION png PUBLIC "-//EXAMPLE//PNG" >
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (NotationDecl
+    (Name)
+    (PublicID
+      (PubidLiteral))))
+
+================================================================================
+A text declaration without a version
+:language(dtd)
+================================================================================
+
+<?xml encoding="UTF-8"?>
+<!ELEMENT note EMPTY>
+
+--------------------------------------------------------------------------------
+
+(extSubset)

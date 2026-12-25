@@ -32,7 +32,7 @@ export const att_value = ($, q) =>
  * @param {'"' | "'"} q
  */
 export const entity_value = ($, q) =>
-  seq(q, field("content", repeat(choice(new RegExp(`[^<%&${q}]+`), $.PEReference, $._Reference))), q);
+  seq(q, field("content", repeat(choice(new RegExp(`[^%&${q}]+`), $.PEReference, $._Reference))), q);
 
 /** @param {RuleOrLiteral[]} choices */
 export const str = (...choices) => choice(seq("'", ...choices, "'"), seq('"', ...choices, '"'));
@@ -105,7 +105,7 @@ export const rules = {
   _EnumeratedType: ($) => choice($.NotationType, $.Enumeration),
 
   NotationType: ($) =>
-    seq("NOTATION", $._S, "(", O($._S), ref($, $.Name), rseq(O($._S), "|", O($._S)), ref($, $.Name), O($._S), ")"),
+    seq("NOTATION", $._S, "(", O($._S), ref($, $.Name), rseq(O($._S), "|", O($._S), ref($, $.Name)), O($._S), ")"),
 
   Enumeration: ($) => seq("(", O($._S), $.Nmtoken, rseq(O($._S), "|", O($._S), $.Nmtoken), O($._S), ")"),
 
@@ -153,7 +153,7 @@ export const rules = {
   ExternalID: ($) =>
     choice(seq("SYSTEM", $._S, $.SystemLiteral), seq("PUBLIC", $._S, $.PubidLiteral, $._S, $.SystemLiteral)),
 
-  PublicID: ($) => prec.right(seq(ref($, "PUBLIC"), $._S, $.PubidLiteral)),
+  PublicID: ($) => seq(ref($, "PUBLIC"), $._S, $.PubidLiteral),
 
   SystemLiteral: ($) => choice(seq('"', alias(/[^"]*/, $.URI), '"'), seq("'", alias(/[^']*/, $.URI), "'")),
 
