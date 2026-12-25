@@ -267,10 +267,14 @@ A public notation with a space before the end
 A text declaration without a version
 :language(dtd)
 ================================================================================
-
 <?xml encoding="UTF-8"?>
 <!ELEMENT note EMPTY>
 
 --------------------------------------------------------------------------------
 
-(extSubset)
+(extSubset
+  (TextDecl
+    (EncName))
+  (elementdecl
+    (Name)
+    (contentspec)))
