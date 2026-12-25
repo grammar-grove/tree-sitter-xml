@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "version": "0.7.0",
+    "version": "0.1.0",
     "description": "XML & DTD grammars for tree-sitter",
     "links": {
-      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-xml"
+      "repository": "https://github.com/grammar-grove/tree-sitter-xml"
     },
     "authors": [
       {
@@ -15,45 +15,29 @@
         "name": "Amaan Qureshi",
         "email": "amaanq12@gmail.com"
       }
-    ]
+    ],
+    "license": "MIT"
   },
   "grammars": [
     {
       "name": "xml",
       "camelcase": "XML",
       "scope": "source.xml",
-      "file-types": [
-        "xml",
-        "svg",
-        "xsd",
-        "xslt",
-        "xsl",
-        "rng"
-      ],
+      "file-types": ["xml", "svg", "xsd", "xslt", "xsl", "rng"],
       "injection-regex": "^(xml|svg|xsd|xslt|xsl|rng)$",
       "highlights": "queries/xml/highlights.scm",
       "path": "xml",
-      "external-files": [
-        "common/scanner.h"
-      ]
+      "external-files": ["common/scanner.h"]
     },
     {
       "name": "dtd",
       "camelcase": "DTD",
       "scope": "source.dtd",
-      "file-types": [
-        "dtd"
-      ],
+      "file-types": ["dtd"],
       "injection-regex": "^dtd$",
       "highlights": "queries/dtd/highlights.scm",
       "path": "dtd",
-      "external-files": [
-        "common/scanner.h"
-      ]
+      "external-files": ["common/scanner.h"]
     }
-  ],
-  "bindings": {
-    "go": false,
-    "swift": false
-  }
+  ]
 }

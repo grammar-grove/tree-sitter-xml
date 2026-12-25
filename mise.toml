@@ -1,0 +1,34 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
+
+[tools]
+node = "26.15.1"
+"github:polylint/polylint" = "0.38.0"
+tree-sitter = "0.27.3"
+
+[tasks.generate]
+description = "Generate both parsers from their grammar.js"
+run = ["cd xml && tree-sitter generate --abi 15", "cd dtd && tree-sitter generate --abi 15"]
+
+[tasks.test]
+description = "Generate the parsers and run the corpus and highlight tests"
+depends = ["generate"]
+run = "tree-sitter test --rebuild"
+
+[tasks.verify]
+description = "Checks CI runs once, on Linux; fails when a committed src/ is stale"
+depends = ["generate"]
+run = "git diff --exit-code -- xml/src dtd/src"
+
+[tasks.lint]
+description = "Lint with poly"
+run = "poly lint ."
+
+[tasks.format]
+description = "Format with poly"
+run = "poly fmt --fix ."
+
+[tasks."format:check"]
+description = "Check formatting with poly"
+run = "poly fmt ."

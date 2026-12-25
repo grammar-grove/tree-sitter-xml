@@ -11,57 +11,37 @@
  * @param {"'" | ''} q
  * @see {@link https://www.w3.org/TR/xml/#NT-PubidChar}
  */
-export const pubid_char = (q) =>
-  new RegExp(`[ \\r\\na-zA-Z0-9\\-${q}()+,./:=?;!*#@$_%]*`);
+export const pubid_char = (q) => new RegExp(`[ \\r\\na-zA-Z0-9\\-${q}()+,./:=?;!*#@$_%]*`);
+
+// NameStartChar and NameChar of https://www.w3.org/TR/xml/#NT-NameStartChar; common/scanner.h holds the same ranges. ~keep
+const NAME_START =
+  ":A-Za-z_\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2FF}\\u{370}-\\u{37D}\\u{37F}-\\u{1FFF}" +
+  "\\u{200C}-\\u{200D}\\u{2070}-\\u{218F}\\u{2C00}-\\u{2FEF}\\u{3001}-\\u{D7FF}\\u{F900}-\\u{FDCF}" +
+  "\\u{FDF0}-\\u{FFFD}\\u{10000}-\\u{EFFFF}";
+const NAME_CHAR = `${NAME_START}0-9.\\u{B7}\\u{300}-\\u{36F}\\u{203F}-\\u{2040}\\-`;
 
 /**
  * @param {GrammarSymbols<any>} $
  * @param {'"' | "'"} q
  */
 export const att_value = ($, q) =>
-  seq(
-    q,
-    optional(alias(field('content',
-      repeat1(choice(
-        new RegExp(`[^<&${q}]`),
-        $._Reference
-      ))
-    ),"content")),
-    q
-  );
+  seq(q, optional(alias(field("content", repeat1(choice(new RegExp(`[^<&${q}]+`), $._Reference))), "content")), q);
 
 /**
  * @param {GrammarSymbols<any>} $
  * @param {'"' | "'"} q
  */
 export const entity_value = ($, q) =>
-  seq(
-    q,
-    field(
-      'content',
-      repeat(choice(
-        new RegExp(`[^<%&${q}]`),
-        $.PEReference,
-        $._Reference
-      ))
-    ),
-    q
-  );
-
+  seq(q, field("content", repeat(choice(new RegExp(`[^<%&${q}]+`), $.PEReference, $._Reference))), q);
 
 /** @param {RuleOrLiteral[]} choices */
-export const str = (...choices) =>
-  choice(
-    seq("'", ...choices, "'"),
-    seq('"', ...choices, '"')
-  );
+export const str = (...choices) => choice(seq("'", ...choices, "'"), seq('"', ...choices, '"'));
 
 /**
  * @param {GrammarSymbols<any>} $
  * @param {RuleOrLiteral[]} choices
  */
-export const ref = ($, ...choices) =>
-  choice(...choices, $.PEReference);
+export const ref = ($, ...choices) => choice(...choices, $.PEReference);
 
 /** @param {RuleOrLiteral[]} rules */
 export const rseq = (...rules) => repeat(seq(...rules));
@@ -73,302 +53,121 @@ const O = optional;
 
 /** @type {Record<string, ($: GrammarSymbols<any>) => RuleOrLiteral>} */
 export const rules = {
-    _markupdecl: $ => choice(
-      $.elementdecl,
-      $.AttlistDecl,
-      $._EntityDecl,
-      $.NotationDecl,
-      $.PI,
-      $.Comment
-    ),
+  _markupdecl: ($) => choice($.elementdecl, $.AttlistDecl, $._EntityDecl, $.NotationDecl, $.PI, $.Comment),
 
-    _DeclSep: $ => choice($.PEReference, $._S),
+  _DeclSep: ($) => choice($.PEReference, $._S),
 
-    elementdecl: $ => seq(
-      '<!',
-      'ELEMENT',
-      $._S,
-      ref($, $.Name),
-      $._S,
-      $.contentspec,
-      O($._S),
-      '>'
-    ),
+  elementdecl: ($) => seq("<!", "ELEMENT", $._S, ref($, $.Name), $._S, $.contentspec, O($._S), ">"),
 
-    contentspec: $ => choice(
-      'EMPTY',
-      'ANY',
-      $.Mixed,
-      $.children,
-      $.PEReference
-    ),
+  contentspec: ($) => choice("EMPTY", "ANY", $.Mixed, $.children, $.PEReference),
 
-    Mixed: $ => choice(
+  Mixed: ($) =>
+    choice(
       seq(
-        '(',
+        "(",
         O($._S),
-        ref($, '#PCDATA'),
-        rseq(
-          O($._S),
-          '|',
-          O($._S),
-          ref($, $.Name),
-        ),
+        ref($, "#PCDATA"),
+        rseq(O($._S), "|", O($._S), ref($, $.Name)),
         O($._S),
-        rseq(
-          $.PEReference,
-          O($._S)
-        ),
-        ')',
-        '*'
+        rseq($.PEReference, O($._S)),
+        ")",
+        "*",
       ),
-      prec(-1, seq(
-        '(',
-        O($._S),
-        ref($, '#PCDATA'),
-        O($._S),
-        rseq(
-          $.PEReference,
-          O($._S)
-        ),
-        ')'
-      ))
+      prec(-1, seq("(", O($._S), ref($, "#PCDATA"), O($._S), rseq($.PEReference, O($._S)), ")")),
     ),
 
-    children: $ => prec(1, seq(
-      $._choice,
-      O(choice('?', '*', '+'))
-    )),
+  children: ($) => prec(1, seq($._choice, O(choice("?", "*", "+")))),
 
-    _cp: $ => prec.left(seq(
-      ref($, $.Name, $._choice),
-      O(choice('?', '*', '+'))
-    )),
+  _cp: ($) => prec.left(seq(ref($, $.Name, $._choice), O(choice("?", "*", "+")))),
 
-    _choice: $ => seq(
-      '(',
+  _choice: ($) =>
+    seq(
+      "(",
       O($._S),
       $._cp,
-      rseq(
-        O($._S),
-        choice('|', ','),
-        O($._S),
-        $._cp
-      ),
-      rseq(
-        O($._S),
-        $.PEReference,
-      ),
+      rseq(O($._S), choice("|", ","), O($._S), $._cp),
+      rseq(O($._S), $.PEReference),
       O($._S),
-      ')'
+      ")",
     ),
 
-    AttlistDecl: $ => seq(
-      '<!',
-      'ATTLIST',
-      $._S,
-      ref($, $.Name),
-      repeat(choice(
-        $.AttDef,
-        seq($._S, $.PEReference)
-      )),
-      O($._S),
-      '>'
-    ),
+  AttlistDecl: ($) =>
+    seq("<!", "ATTLIST", $._S, ref($, $.Name), repeat(choice($.AttDef, seq($._S, $.PEReference))), O($._S), ">"),
 
-    AttDef: $ => prec.right(seq(
-      $._S,
-      ref($, $.Name),
-      $._S,
-      $._AttType,
-      O(seq($._S, $.DefaultDecl))
-    )),
+  AttDef: ($) => prec.right(seq($._S, ref($, $.Name), $._S, $._AttType, O(seq($._S, $.DefaultDecl)))),
 
-    _AttType: $ => choice(
-      $.StringType,
-      $.TokenizedType,
-      $._EnumeratedType,
-      $.PEReference
-    ),
+  _AttType: ($) => choice($.StringType, $.TokenizedType, $._EnumeratedType, $.PEReference),
 
-    StringType: _ => 'CDATA',
+  StringType: (_) => "CDATA",
 
-    TokenizedType: _ => token(choice(
-      'ID',
-      'IDREF',
-      'IDREFS',
-      'ENTITY',
-      'ENTITIES',
-      'NMTOKEN',
-      'NMTOKENS',
-    )),
+  TokenizedType: (_) => token(choice("ID", "IDREF", "IDREFS", "ENTITY", "ENTITIES", "NMTOKEN", "NMTOKENS")),
 
-    _EnumeratedType: $ => choice(
-      $.NotationType,
-      $.Enumeration
-    ),
+  _EnumeratedType: ($) => choice($.NotationType, $.Enumeration),
 
-    NotationType: $ => seq(
-      'NOTATION',
-      $._S,
-      '(',
-      O($._S),
-      ref($, $.Name),
-      rseq(
-        O($._S),
-        '|',
-        O($._S)
-      ),
-      ref($, $.Name),
-      O($._S),
-      ')'
-    ),
+  NotationType: ($) =>
+    seq("NOTATION", $._S, "(", O($._S), ref($, $.Name), rseq(O($._S), "|", O($._S)), ref($, $.Name), O($._S), ")"),
 
-    Enumeration: $ => seq(
-      '(',
-      O($._S),
-      $.Nmtoken,
-      rseq(
-        O($._S),
-        '|',
-        O($._S),
-        $.Nmtoken
-      ),
-      O($._S),
-      ')'
-    ),
+  Enumeration: ($) => seq("(", O($._S), $.Nmtoken, rseq(O($._S), "|", O($._S), $.Nmtoken), O($._S), ")"),
 
-    DefaultDecl: $ => choice(
-      '#REQUIRED',
-      '#IMPLIED',
-      seq(
-        O(seq('#FIXED', $._S)),
-        $.AttValue
-      ),
-      $.PEReference
-    ),
+  DefaultDecl: ($) => choice("#REQUIRED", "#IMPLIED", seq(O(seq("#FIXED", $._S)), $.AttValue), $.PEReference),
 
-    _EntityDecl: $ => choice(
-      $.GEDecl,
-      $.PEDecl
-    ),
+  _EntityDecl: ($) => choice($.GEDecl, $.PEDecl),
 
-    GEDecl: $ => seq(
-      '<!',
-      'ENTITY',
+  GEDecl: ($) =>
+    seq(
+      "<!",
+      "ENTITY",
       $._S,
       ref($, $.Name),
       $._S,
-      choice(
-        $.EntityValue,
-        seq(
-          $.ExternalID,
-          O($.NDataDecl)
-        )
-      ),
+      choice($.EntityValue, seq($.ExternalID, O($.NDataDecl))),
       O($._S),
-      '>'
+      ">",
     ),
 
-    PEDecl: $ => seq(
-      '<!',
-      'ENTITY',
-      $._S,
-      '%',
-      $._S,
-      $.Name,
-      $._S,
-      choice(
-        $.EntityValue,
-        $.ExternalID
-      ),
-      O($._S),
-      '>'
-    ),
+  PEDecl: ($) => seq("<!", "ENTITY", $._S, "%", $._S, $.Name, $._S, choice($.EntityValue, $.ExternalID), O($._S), ">"),
 
-    EntityValue: $ => choice(
-      entity_value($, '"'),
-      entity_value($, "'")
-    ),
+  EntityValue: ($) => choice(entity_value($, '"'), entity_value($, "'")),
 
-    NDataDecl: $ => seq($._S, 'NDATA', $._S, ref($, $.Name)),
+  NDataDecl: ($) => seq($._S, "NDATA", $._S, ref($, $.Name)),
 
-    NotationDecl: $ => seq(
-      '<!',
-      'NOTATION',
-      $._S,
-      ref($, $.Name),
-      $._S,
-      choice($.ExternalID, $.PublicID),
-      O($._S),
-      '>'
-    ),
+  NotationDecl: ($) =>
+    seq("<!", "NOTATION", $._S, ref($, $.Name), $._S, choice($.ExternalID, $.PublicID), O($._S), ">"),
 
-    PEReference: $ => seq('%', $.Name, ';'),
+  PEReference: ($) => seq("%", $.Name, ";"),
 
-    _S: _ => /[ \t\r\n]+/,
+  _S: (_) => /[ \t\r\n]+/,
 
-    Name: _ => /[a-zA-Z_][a-zA-Z0-9_:.·-]*/,
+  Name: (_) => new RegExp(`[${NAME_START}][${NAME_CHAR}]*`, "u"),
 
-    Nmtoken: _ => /[a-zA-Z0-9_:.·-]+/,
+  Nmtoken: (_) => new RegExp(`[${NAME_CHAR}]+`, "u"),
 
-    _Reference: $ => choice($.EntityRef, $.CharRef),
+  _Reference: ($) => choice($.EntityRef, $.CharRef),
 
-    EntityRef: $ => seq('&', $.Name, ';'),
+  EntityRef: ($) => seq("&", $.Name, ";"),
 
-    CharRef: _ => choice(
-      seq('&#', /[0-9]+/, ';'),
-      seq('&#x', /[0-9a-fA-F]+/, ';')
-    ),
+  CharRef: (_) => choice(seq("&#", /[0-9]+/, ";"), seq("&#x", /[0-9a-fA-F]+/, ";")),
 
-    AttValue: $ => choice(
-      att_value($, '"'),
-      att_value($, "'")
-    ),
+  AttValue: ($) => choice(att_value($, '"'), att_value($, "'")),
 
-    ExternalID: $ => choice(
-      seq('SYSTEM', $._S, $.SystemLiteral),
-      seq('PUBLIC', $._S, $.PubidLiteral, $._S, $.SystemLiteral)
-    ),
+  ExternalID: ($) =>
+    choice(seq("SYSTEM", $._S, $.SystemLiteral), seq("PUBLIC", $._S, $.PubidLiteral, $._S, $.SystemLiteral)),
 
-    PublicID: $ => prec.right(
-      seq(ref($, 'PUBLIC'), $._S, $.PubidLiteral)
-    ),
+  PublicID: ($) => prec.right(seq(ref($, "PUBLIC"), $._S, $.PubidLiteral)),
 
-    SystemLiteral: $ => choice(
-      seq('"', alias(/[^"]*/, $.URI), '"'),
-      seq("'", alias(/[^']*/, $.URI), "'")
-    ),
+  SystemLiteral: ($) => choice(seq('"', alias(/[^"]*/, $.URI), '"'), seq("'", alias(/[^']*/, $.URI), "'")),
 
-    PubidLiteral: _ => choice(
-      seq('"', pubid_char("'"), '"'),
-      seq("'", pubid_char(''), "'")
-    ),
+  PubidLiteral: (_) => choice(seq('"', pubid_char("'"), '"'), seq("'", pubid_char(""), "'")),
 
-    _VersionInfo: $ => seq(
-      $._S,
-      'version',
-      $._Eq,
-      str($.VersionNum)
-    ),
+  _VersionInfo: ($) => seq($._S, "version", $._Eq, str($.VersionNum)),
 
-    VersionNum: _ => /1\.[0-9]+/,
+  VersionNum: (_) => /1\.[0-9]+/,
 
-    _EncodingDecl: $ => seq(
-      $._S,
-      'encoding',
-      $._Eq,
-      str($.EncName)
-    ),
+  _EncodingDecl: ($) => seq($._S, "encoding", $._Eq, str($.EncName)),
 
-    EncName: _ => /[A-Za-z][A-Za-z0-9._\-]*/,
+  EncName: (_) => /[A-Za-z][A-Za-z0-9._\-]*/,
 
-    PI: $ => seq(
-      '<?',
-      $.PITarget,
-      O(seq($._S, $._pi_content)),
-      '?>'
-    ),
+  PI: ($) => seq("<?", $.PITarget, O(seq($._S, $._pi_content)), "?>"),
 
-    _Eq: $ => seq(O($._S), '=', O($._S))
-}
+  _Eq: ($) => seq(O($._S), "=", O($._S)),
+};

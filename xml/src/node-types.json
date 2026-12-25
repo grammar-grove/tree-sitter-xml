@@ -199,6 +199,11 @@
     "fields": {}
   },
   {
+    "type": "CData",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "CharRef",
     "named": true,
     "fields": {}
@@ -661,11 +666,26 @@
   },
   {
     "type": "content",
-    "named": true,
+    "named": false,
     "fields": {},
     "children": {
       "multiple": true,
       "required": false,
+      "types": [
+        {
+          "type": "_Reference",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "content",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
       "types": [
         {
           "type": "CDSect",
@@ -987,10 +1007,6 @@
   {
     "type": "CDATA",
     "named": false
-  },
-  {
-    "type": "CData",
-    "named": true
   },
   {
     "type": "CharData",

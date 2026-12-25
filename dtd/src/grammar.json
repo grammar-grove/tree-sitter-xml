@@ -1298,7 +1298,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^<%&\"]"
+                      "value": "[^<%&\"]+"
                     },
                     {
                       "type": "SYMBOL",
@@ -1335,7 +1335,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^<%&']"
+                      "value": "[^<%&']+"
                     },
                     {
                       "type": "SYMBOL",
@@ -1473,11 +1473,13 @@
     },
     "Name": {
       "type": "PATTERN",
-      "value": "[a-zA-Z_][a-zA-Z0-9_:.·-]*"
+      "value": "[:A-Za-z_\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2FF}\\u{370}-\\u{37D}\\u{37F}-\\u{1FFF}\\u{200C}-\\u{200D}\\u{2070}-\\u{218F}\\u{2C00}-\\u{2FEF}\\u{3001}-\\u{D7FF}\\u{F900}-\\u{FDCF}\\u{FDF0}-\\u{FFFD}\\u{10000}-\\u{EFFFF}][:A-Za-z_\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2FF}\\u{370}-\\u{37D}\\u{37F}-\\u{1FFF}\\u{200C}-\\u{200D}\\u{2070}-\\u{218F}\\u{2C00}-\\u{2FEF}\\u{3001}-\\u{D7FF}\\u{F900}-\\u{FDCF}\\u{FDF0}-\\u{FFFD}\\u{10000}-\\u{EFFFF}0-9.\\u{B7}\\u{300}-\\u{36F}\\u{203F}-\\u{2040}\\-]*",
+      "flags": "u"
     },
     "Nmtoken": {
       "type": "PATTERN",
-      "value": "[a-zA-Z0-9_:.·-]+"
+      "value": "[:A-Za-z_\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2FF}\\u{370}-\\u{37D}\\u{37F}-\\u{1FFF}\\u{200C}-\\u{200D}\\u{2070}-\\u{218F}\\u{2C00}-\\u{2FEF}\\u{3001}-\\u{D7FF}\\u{F900}-\\u{FDCF}\\u{FDF0}-\\u{FFFD}\\u{10000}-\\u{EFFFF}0-9.\\u{B7}\\u{300}-\\u{36F}\\u{203F}-\\u{2040}\\-]+",
+      "flags": "u"
     },
     "_Reference": {
       "type": "CHOICE",
@@ -1573,7 +1575,7 @@
                         "members": [
                           {
                             "type": "PATTERN",
-                            "value": "[^<&\"]"
+                            "value": "[^<&\"]+"
                           },
                           {
                             "type": "SYMBOL",
@@ -1619,7 +1621,7 @@
                         "members": [
                           {
                             "type": "PATTERN",
-                            "value": "[^<&']"
+                            "value": "[^<&']+"
                           },
                           {
                             "type": "SYMBOL",

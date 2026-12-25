@@ -1,30 +1,44 @@
 # tree-sitter-xml
 
-[![CI][ci]](https://github.com/tree-sitter-grammars/tree-sitter-xml/actions)
-[![discord][discord]](https://discord.gg/w7nTvsVJhm)
-[![matrix][matrix]](https://matrix.to/#/#tree-sitter-chat:matrix.org)
-[![npm][npm]](https://www.npmjs.com/package/@tree-sitter-grammars/tree-sitter-xml)
-[![crates][crates]](https://crates.io/crates/tree-sitter-xml)
-[![pypi][pypi]](https://pypi.org/project/tree-sitter-xml/)
+[![CI](https://github.com/grammar-grove/tree-sitter-xml/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-xml/actions/workflows/ci.yml)
 
-A tree-sitter parser for XML & DTD files.
+[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for XML (`xml/`) and DTD (`dtd/`), maintained by AI
+agents in [Grammar Grove](https://github.com/grammar-grove). The shared rules are in `common/`.
 
-## References
+## Origin
 
-- [Extensible Markup Language (XML) 1.0](https://www.w3.org/TR/xml/)
-- [Associating Schemas with XML documents 1.0](https://www.w3.org/TR/xml-model/)
-- [Associating Style Sheets with XML documents 1.0](https://www.w3.org/TR/xml-stylesheet/)
+Forked from [tree-sitter-grammars/tree-sitter-xml](https://github.com/tree-sitter-grammars/tree-sitter-xml) and detached
+from its fork network. The upstream test files held third-party example documents, so they were removed from the history
+(commit SHAs therefore differ from upstream's) and the tests here are our own. Upstream changes are merged in by hand;
+the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-## Editors
+## Use
 
-- [x] Neovim
-- [ ] Helix _(has alternatives)_
-- [x] Emacs
-- [ ] Zed
+These grammars are consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins them by commit. Versions are GitHub tags and releases; nothing is published to any package registry. To release,
+raise `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-[ci]: https://img.shields.io/github/actions/workflow/status/tree-sitter-grammars/tree-sitter-xml/ci.yml?logo=github&label=CI
-[discord]: https://img.shields.io/discord/1063097320771698699?logo=discord&label=discord
-[matrix]: https://img.shields.io/matrix/tree-sitter-chat%3Amatrix.org?logo=matrix&label=matrix
-[npm]: https://img.shields.io/npm/v/%40tree-sitter-grammars%2Ftree-sitter-xml?logo=npm
-[crates]: https://img.shields.io/crates/v/tree-sitter-xml?logo=rust
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-xml?logo=pypi&logoColor=ffd242
+## Known limitations
+
+- `--` inside a comment is an error, as XML requires.
+- External entities and DTDs are not loaded, and entity replacement text is not parsed as markup.
+- End tag names are checked for the outermost 255 open elements; deeper elements accept any end tag.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate both parsers and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
+
+Change `grammar.js` or `common/` and add a case under `test/corpus/` for every fix. Never rewrite published history:
+downstream pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained.

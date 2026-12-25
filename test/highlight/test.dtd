@@ -1,0 +1,9 @@
+<!ATTLIST book
+          id      ID      #REQUIRED>
+<!--      ^^ @property -->
+<!--              ^^ @type.builtin -->
+<!--                      ^^^^^^^^^ @attribute -->
+<!ENTITY owner "Ada">
+<!-- ^ @keyword -->
+<!--     ^^^^^ @constant -->
+<!--           ^^^^^ @string -->

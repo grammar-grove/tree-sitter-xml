@@ -1,0 +1,203 @@
+================================================================================
+Element declarations
+:language(dtd)
+================================================================================
+
+<!ELEMENT library (shelf+, index?)>
+<!ELEMENT shelf (book | magazine)*>
+<!ELEMENT book (#PCDATA | em)*>
+<!ELEMENT index EMPTY>
+<!ELEMENT magazine ANY>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (elementdecl
+    (Name)
+    (contentspec
+      (children
+        (Name)
+        (Name))))
+  (elementdecl
+    (Name)
+    (contentspec
+      (children
+        (Name)
+        (Name))))
+  (elementdecl
+    (Name)
+    (contentspec
+      (Mixed
+        (Name))))
+  (elementdecl
+    (Name)
+    (contentspec))
+  (elementdecl
+    (Name)
+    (contentspec)))
+
+================================================================================
+Attribute list declarations
+:language(dtd)
+================================================================================
+
+<!ATTLIST book
+  id ID #REQUIRED
+  lang NMTOKEN #IMPLIED
+  kind (novel|poem) "novel"
+  edition CDATA #FIXED "first &amp; only"
+  fmt NOTATION (png|svg) #IMPLIED>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (TokenizedType)
+      (DefaultDecl))
+    (AttDef
+      (Name)
+      (TokenizedType)
+      (DefaultDecl))
+    (AttDef
+      (Name)
+      (Enumeration
+        (Nmtoken)
+        (Nmtoken))
+      (DefaultDecl
+        (AttValue)))
+    (AttDef
+      (Name)
+      (StringType)
+      (DefaultDecl
+        (AttValue
+          (EntityRef
+            (Name)))))
+    (AttDef
+      (Name)
+      (NotationType
+        (Name)
+        (Name))
+      (DefaultDecl))))
+
+================================================================================
+Entity and notation declarations
+:language(dtd)
+================================================================================
+
+<!ENTITY % inline "em | strong">
+<!ENTITY owner "Ada %suffix; &amp;">
+<!ENTITY logo SYSTEM "logo.png" NDATA png>
+<!NOTATION png PUBLIC "image/png">
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (PEDecl
+    (Name)
+    (EntityValue))
+  (GEDecl
+    (Name)
+    (EntityValue
+      (PEReference
+        (Name))
+      (EntityRef
+        (Name))))
+  (GEDecl
+    (Name)
+    (ExternalID
+      (SystemLiteral
+        (URI)))
+    (NDataDecl
+      (Name)))
+  (NotationDecl
+    (Name)
+    (PublicID
+      (PubidLiteral))))
+
+================================================================================
+Text declaration and conditional sections
+:language(dtd)
+================================================================================
+<?xml version="1.0" encoding="UTF-8"?>
+<![INCLUDE[
+  <!ELEMENT a EMPTY>
+]]>
+<![%draft;[
+  <!ELEMENT b EMPTY>
+]]>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (TextDecl
+    (VersionNum)
+    (EncName))
+  (conditionalSect
+    (elementdecl
+      (Name)
+      (contentspec)))
+  (conditionalSect
+    (PEReference
+      (Name))
+    (elementdecl
+      (Name)
+      (contentspec))))
+
+================================================================================
+Comments and processing instructions
+:language(dtd)
+================================================================================
+
+<!-- a module -->
+<?tool a ? b?><!ELEMENT a EMPTY>
+%common;
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (Comment)
+  (PI
+    (PITarget))
+  (elementdecl
+    (Name)
+    (contentspec))
+  (PEReference
+    (Name)))
+
+================================================================================
+Non-ASCII names
+:language(dtd)
+================================================================================
+
+<!ELEMENT über (été*)>
+<!ATTLIST über år CDATA #IMPLIED>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (elementdecl
+    (Name)
+    (contentspec
+      (children
+        (Name))))
+  (AttlistDecl
+    (Name)
+    (AttDef
+      (Name)
+      (StringType)
+      (DefaultDecl))))
+
+================================================================================
+Unclosed declaration
+:language(dtd)
+:error
+================================================================================
+
+<!ELEMENT a EMPTY
+
+--------------------------------------------------------------------------------
+
+

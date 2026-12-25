@@ -1,23 +1,23 @@
 #pragma once
 
 #include "tree_sitter/parser.h"
-#include <wctype.h>
+#include <string.h>
 
 enum TokenType {
     PI_TARGET,
     PI_CONTENT,
     COMMENT,
 
-#ifdef TS_XML
+    #ifdef TS_XML
     CHAR_DATA,
-    CDATA,
+    CDATA_CHUNK,
     XML_MODEL,
     XML_STYLESHEET,
     START_TAG_NAME,
     END_TAG_NAME,
     ERRONEOUS_END_NAME,
     SELF_CLOSING_TAG_DELIMITER,
-#endif
+    #endif
 };
 
 /// Advance the lexer if the next token matches the given character
@@ -32,96 +32,74 @@ enum TokenType {
 /// Advance the lexer to the next token
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
-/// Check if the character is valid in a name
-/// TODO: explicitly follow https://www.w3.org/TR/xml11/#NT-Name
-static inline bool is_valid_name_char(wchar_t chr) {
-    return iswalnum(chr) || chr == '_' || chr == ':' || chr == '.' || chr == '-' || chr == 0xB7;
-}
-
-/// Check if the character is valid to start a name
-/// TODO: explicitly follow https://www.w3.org/TR/xml11/#NT-NameStartChar
-static inline bool is_valid_name_start_char(wchar_t chr) {
-    return iswalpha(chr) || chr == '_' || chr == ':';
-}
-
-/// Check if the lexer matches the given word
-static inline bool check_word(TSLexer *lexer, const char *const word, unsigned length) {
-    for (unsigned j = 0; j < length; ++j) {
-        advance_if_eq(lexer, word[j]);
+/// NameStartChar of https://www.w3.org/TR/xml/#NT-NameStartChar; common/common.mjs holds the same ranges. ~keep
+static inline bool is_valid_name_start_char(int32_t c) {
+    static const int32_t ranges[][2] = {
+        {':', ':'},       {'A', 'Z'},       {'_', '_'},        {'a', 'z'},       {0xC0, 0xD6},
+        {0xD8, 0xF6},     {0xF8, 0x2FF},    {0x370, 0x37D},    {0x37F, 0x1FFF},  {0x200C, 0x200D},
+        {0x2070, 0x218F}, {0x2C00, 0x2FEF}, {0x3001, 0xD7FF},  {0xF900, 0xFDCF}, {0xFDF0, 0xFFFD},
+        {0x10000, 0xEFFFF},
+    };
+    for (unsigned i = 0; i < sizeof ranges / sizeof ranges[0]; ++i) {
+        if (c >= ranges[i][0] && c <= ranges[i][1])
+            return true;
     }
-    return true;
+    return false;
+}
+
+/// NameChar of https://www.w3.org/TR/xml/#NT-NameChar
+static inline bool is_valid_name_char(int32_t c) {
+    return is_valid_name_start_char(c) || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == 0xB7 ||
+           (c >= 0x300 && c <= 0x36F) || (c >= 0x203F && c <= 0x2040);
 }
 
 /// Scan for the target of a PI node
 static bool scan_pi_target(TSLexer *lexer, const bool *valid_symbols) {
-    bool advanced_once = false, found_x_first = false;
-#ifndef TS_XML
+    // Long enough to tell "xml-stylesheet" from a longer name.
+    char head[16] = {0};
+    unsigned length = 0;
+    #ifndef TS_XML
     (void)valid_symbols;
-#endif
+    #endif
 
-    if (is_valid_name_start_char(lexer->lookahead)) {
-        if (lexer->lookahead == 'x' || lexer->lookahead == 'X') {
-            found_x_first = true;
-            lexer->mark_end(lexer);
-        }
-        advanced_once = true;
-        advance(lexer);
-    }
-
-    if (advanced_once) {
-        while (is_valid_name_char(lexer->lookahead)) {
-            if (found_x_first && (lexer->lookahead == 'm' || lexer->lookahead == 'M')) {
-                advance(lexer);
-                if (lexer->lookahead == 'l' || lexer->lookahead == 'L') {
-                    advance(lexer);
-                    if (is_valid_name_char(lexer->lookahead)) {
-#ifdef TS_XML
-                        found_x_first = false;
-                        bool last_char_hyphen = lexer->lookahead == '-';
-                        advance(lexer);
-                        if (last_char_hyphen) {
-                            if (valid_symbols[XML_MODEL] && check_word(lexer, "model", 5))
-                                return false;
-                            if (valid_symbols[XML_STYLESHEET] && check_word(lexer, "stylesheet", 10))
-                                return false;
-                        }
-#endif
-                    } else {
-                        return false;
-                    }
-                }
-            }
-
-            found_x_first = false;
-            advance(lexer);
-        }
-
-        lexer->mark_end(lexer);
-        lexer->result_symbol = PI_TARGET;
-        return true;
-    }
-
-    return false;
-}
-
-/// Scan for the content of a PI node
-static bool scan_pi_content(TSLexer *lexer) {
-    while (!lexer->eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '?')
-        advance(lexer);
-
-    if (lexer->lookahead != '?')
+    if (!is_valid_name_start_char(lexer->lookahead))
         return false;
 
-    lexer->mark_end(lexer);
-    advance(lexer);
-
-    if (lexer->lookahead == '>') {
+    while (is_valid_name_char(lexer->lookahead)) {
+        if (length < sizeof head - 1) {
+            head[length++] = lexer->lookahead < 0x80 ? (char)lexer->lookahead : '?';
+        }
         advance(lexer);
-        while (lexer->lookahead == ' ')
+    }
+    lexer->mark_end(lexer);
+
+    // "xml" in any case is reserved for the XML and text declarations.
+    if (length == 3 && (head[0] | 0x20) == 'x' && (head[1] | 0x20) == 'm' && (head[2] | 0x20) == 'l')
+        return false;
+    #ifdef TS_XML
+    if (valid_symbols[XML_MODEL] && strcmp(head, "xml-model") == 0)
+        return false;
+    if (valid_symbols[XML_STYLESHEET] && strcmp(head, "xml-stylesheet") == 0)
+        return false;
+    #endif
+
+    lexer->result_symbol = PI_TARGET;
+    return true;
+}
+
+/// Scan for the content of a PI node: everything up to "?>", which is left to the grammar
+static bool scan_pi_content(TSLexer *lexer) {
+    while (!lexer->eof(lexer)) {
+        if (lexer->lookahead == '?') {
+            lexer->mark_end(lexer);
             advance(lexer);
-        advance_if_eq(lexer, '\n');
-        lexer->result_symbol = PI_CONTENT;
-        return true;
+            if (lexer->lookahead == '>') {
+                lexer->result_symbol = PI_CONTENT;
+                return true;
+            }
+        } else {
+            advance(lexer);
+        }
     }
 
     return false;
